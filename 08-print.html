@@ -1,20 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>08 - Print Screen</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>08 - Print Screen</title>
 </head>
 <body>
 
-  <a href="index.html">← Back to Home</a>
+    <a href="index.html">← Back to Home</a>
 
-  <h1>Print Screen</h1>
-  <p>Click the button below to print the current page.</p>
+    <h1>Print Screen</h1>
 
-  <button type="button" onclick="window.print()">
-    Print Screen
-  </button>
+    <label for="userText">Enter anything:</label>
+    <input type="text" id="userText" placeholder="Type something here">
+
+    <button type="button" onclick="printText()">Print</button>
+
+    <script>
+        function printText() {
+            let text = document.getElementById("userText").value;
+
+            console.log(text);
+        }
+    </script>
 
 </body>
 </html>
