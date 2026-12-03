@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 - Star Triangle</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Star Triangle</h1>
+  <label for="rowsInput">Rows:</label>
+  <input id="rowsInput" type="number" min="1" value="4" />
+  <button id="drawBtn" type="button">Draw</button>
+  <pre id="triangleOutput"></pre>
+
+  <script>
+    const rowsInput = document.getElementById("rowsInput");
+    const drawBtn = document.getElementById("drawBtn");
+    const outEl = document.getElementById("triangleOutput");
+
+    drawBtn.addEventListener("click", () => {
+      const rows = parseInt(rowsInput.value, 10);
+      if (Number.isNaN(rows) || rows < 1) {
+        outEl.textContent = "Please enter a positive integer for rows.";
+        return;
+      }
+
+      const lines = [];
+      for (let r = 1; r <= rows; r++) {
+        const spaces = " ".repeat(rows - r);
+        const stars = "*".repeat(r);
+        lines.push(spaces + stars);
+      }
+      outEl.textContent = lines.join("\n");
+    });
+  </script>
+</body>
+</html>

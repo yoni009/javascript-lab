@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 - Full Calculator</title>
+  <style>
+    .calc {
+      max-width: 260px;
+      font-family: sans-serif;
+    }
+    .display {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      font-size: 1.5rem;
+      text-align: right;
+      background: #111827;
+      color: #f9fafb;
+      margin-bottom: 8px;
+      min-height: 52px;
+      overflow-x: auto;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    button {
+      padding: 14px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Full Calculator</h1>
+
+  <div class="calc">
+    <div id="display" class="display">0</div>
+    <div class="keypad">
+      <button type="button" data-action="clear">C</button>
+      <button type="button" data-action="back">⌫</button>
+      <button type="button" data-op="%">%</button>
+      <button type="button" data-op="÷">÷</button>
+
+      <button type="button" data-digit="7">7</button>
+      <button type="button" data-digit="8">8</button>
+      <button type="button" data-digit="9">9</button>
+      <button type="button" data-op="×">×</button>
+
+      <button type="button" data-digit="4">4</button>
+      <button type="button" data-digit="5">5</button>
+      <button type="button" data-digit="6">6</button>
+      <button type="button" data-op="-">-</button>
+
+      <button type="button" data-digit="1">1</button>
+      <button type="button" data-digit="2">2</button>
+      <button type="button" data-digit="3">3</button>
+      <button type="button" data-op="+">+</button>
+
+      <button type="button" data-digit="0">0</button>
+      <button type="button" data-action="dot">.</button>
+      <button type="button" data-action="equals" style="grid-column: span 2;">=</button>
+    </div>
+  </div>
+
+  <script>
+    const displayEl = document.getElementById("display");
+    let firstNumber = null;
+    let operator = null;
+    let secondNumber = null;
+    let currentInput = "0";
+    let shouldResetDisplay = false;
+
+    function updateDisplay(text) {
+      displayEl.textContent = text;
+    }
+
+    function compute(a, op, b) {
+      if (op === "+") return a + b;
+      if (op === "-") return a - b;
+      if (op === "×") return a * b;
+      if (op === "÷") {
+        if (b === 0) return "Error";
+        return a / b;
+      }
+      if (op === "%") {
+        if (b === 0) return "Error";
+        return a % b;
+      }
+      return b;
+    }
+
+    function clearAll() {
+      firstNumber = null;
+      operator = null;
+      secondNumber = null;
+      currentInput = "0";
+      shouldResetDisplay = false;
+      updateDisplay(currentInput);
+    }
+
+    function appendDigit(digit) {
+      if (shouldResetDisplay || currentInput === "Error") {
+        currentInput = digit;
+        shouldResetDisplay = false;
+      } else if (currentInput === "0") {
+        currentInput = digit;
+      } else {
+        currentInput += digit;
+      }
+      updateDisplay(currentInput);
+    }
+
+    function appendDot() {
+      if (shouldResetDisplay || currentInput === "Error") {
+        currentInput = "0.";
+        shouldResetDisplay = false;
+      } else if (!currentInput.includes(".")) {
+        currentInput += ".";
+      }
+      updateDisplay(currentInput);
+    }
+
+    function backspace() {
+      if (currentInput === "Error" || shouldResetDisplay) {
+        clearAll();
+        return;
+      }
+      if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = "0";
+      }
+      updateDisplay(currentInput);
+    }
+
+    function handleOperator(nextOp) {
+      if (currentInput === "Error") return;
+      const value = parseFloat(currentInput);
+
+      if (firstNumber === null) {
+        firstNumber = value;
+      } else if (operator !== null && !shouldResetDisplay) {
+        secondNumber = value;
+        const result = compute(firstNumber, operator, secondNumber);
+        if (result === "Error") {
+          clearAll();
+          updateDisplay("Error");
+          return;
+        }
+        firstNumber = result;
+        currentInput = String(result);
+        updateDisplay(currentInput);
+      }
+
+      operator = nextOp;
+      shouldResetDisplay = true;
+    }
+
+    function handleEquals() {
+      if (operator === null || firstNumber === null || currentInput === "Error") return;
+      secondNumber = parseFloat(currentInput);
+      const result = compute(firstNumber, operator, secondNumber);
+      if (result === "Error") {
+        clearAll();
+        updateDisplay("Error");
+        return;
+      }
+      currentInput = String(result);
+      updateDisplay(currentInput);
+      firstNumber = null;
+      operator = null;
+      secondNumber = null;
+      shouldResetDisplay = true;
+    }
+
+    document.querySelector(".keypad").addEventListener("click", (event) => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+
+      if (btn.dataset.digit) {
+        appendDigit(btn.dataset.digit);
+      } else if (btn.dataset.op) {
+        handleOperator(btn.dataset.op);
+      } else if (btn.dataset.action === "dot") {
+        appendDot();
+      } else if (btn.dataset.action === "back") {
+        backspace();
+      } else if (btn.dataset.action === "clear") {
+        clearAll();
+      } else if (btn.dataset.action === "equals") {
+        handleEquals();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key >= "0" && event.key <= "9") appendDigit(event.key);
+      else if (event.key === ".") appendDot();
+      else if (event.key === "+") handleOperator("+");
+      else if (event.key === "-") handleOperator("-");
+      else if (event.key === "*") handleOperator("×");
+      else if (event.key === "/") {
+        event.preventDefault();
+        handleOperator("÷");
+      } else if (event.key === "%") handleOperator("%");
+      else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        handleEquals();
+      } else if (event.key === "Backspace") backspace();
+      else if (event.key === "Escape") clearAll();
+    });
+  </script>
+</body>
+</html>

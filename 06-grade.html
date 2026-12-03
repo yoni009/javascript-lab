@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 - Grade Calculator</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Grade Calculator</h1>
+  <label for="studentName">Name:</label>
+  <input id="studentName" type="text" placeholder="Student name" />
+  <label for="studentMark">Mark (0-100):</label>
+  <input id="studentMark" type="number" min="0" max="100" />
+  <button id="calcGradeBtn" type="button">Calculate Grade</button>
+  <p id="gradeOutput"></p>
+
+  <script>
+    const nameInput = document.getElementById("studentName");
+    const markInput = document.getElementById("studentMark");
+    const calcBtn = document.getElementById("calcGradeBtn");
+    const outEl = document.getElementById("gradeOutput");
+
+    calcBtn.addEventListener("click", () => {
+      const name = nameInput.value.trim() || "Student";
+      const mark = Number(markInput.value);
+
+      if (markInput.value.trim() === "" || Number.isNaN(mark) || mark < 0 || mark > 100) {
+        outEl.textContent = "Please enter a valid mark between 0 and 100.";
+        return;
+      }
+
+      let grade;
+      if (mark >= 90) grade = "A";
+      else if (mark >= 80) grade = "B";
+      else if (mark >= 70) grade = "C";
+      else if (mark >= 60) grade = "D";
+      else grade = "F";
+
+      outEl.textContent = `${name}: ${mark} → ${grade}`;
+    });
+  </script>
+</body>
+</html>

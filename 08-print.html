@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08 - Print the Page</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Print the Page</h1>
+  <p>Click the button below to open the browser print dialog for this page.</p>
+  <button id="printBtn" type="button">Print Page</button>
+
+  <script>
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>

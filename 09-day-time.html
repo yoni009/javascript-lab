@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>09 - Day and Time</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Day and Time</h1>
+  <p id="dayLine"></p>
+  <p id="timeLine"></p>
+
+  <script>
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const now = new Date();
+
+    const dayName = days[now.getDay()];
+    const hours24 = now.getHours();
+    const period = hours24 >= 12 ? "PM" : "AM";
+    let hours12 = hours24 % 12;
+    if (hours12 === 0) hours12 = 12;
+
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+    const seconds = String(now.getSeconds()).padStart(2, "0");
+
+    document.getElementById("dayLine").textContent = `Today is: ${dayName}.`;
+    document.getElementById("timeLine").textContent =
+      `Current time is: ${hours12} ${period} : ${minutes} : ${seconds}`;
+  </script>
+</body>
+</html>

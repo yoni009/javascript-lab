@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10 - Add to an Array</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Add to an Array</h1>
+  <label for="itemInput">Value:</label>
+  <input id="itemInput" type="text" placeholder="Enter value" />
+  <button id="addBtn" type="button">Add</button>
+  <button id="displayBtn" type="button">Display</button>
+  <ul id="arrayList"></ul>
+
+  <script>
+    const items = [];
+    const itemInput = document.getElementById("itemInput");
+    const addBtn = document.getElementById("addBtn");
+    const displayBtn = document.getElementById("displayBtn");
+    const listEl = document.getElementById("arrayList");
+
+    addBtn.addEventListener("click", () => {
+      if (itemInput.value.trim() !== "") {
+        items.push(itemInput.value.trim());
+        itemInput.value = "";
+        itemInput.focus();
+      }
+    });
+
+    displayBtn.addEventListener("click", () => {
+      listEl.innerHTML = "";
+      items.forEach((val, idx) => {
+        const li = document.createElement("li");
+        li.textContent = `Element ${idx} = ${val}`;
+        listEl.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>

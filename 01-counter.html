@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 - Click Counter</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Click Counter</h1>
+  <button id="incBtn" type="button">Click Me</button>
+  <p id="count" style="font-size: 16px;">0</p>
+
+  <script>
+    const btn = document.getElementById("incBtn");
+    const countEl = document.getElementById("count");
+    let count = 0;
+
+    btn.addEventListener("click", () => {
+      count += 1;
+      countEl.textContent = String(count);
+      
+    });
+  </script>
+</body>
+</html>

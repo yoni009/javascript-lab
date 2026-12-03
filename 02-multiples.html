@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 - Sum of Multiples</title>
+</head>
+<body>
+  <a href="index.html">← Back to Home</a>
+  <h1>Sum of Multiples of 3 or 5 Below 1000</h1>
+  <p id="result"></p>
+
+  <script>
+    let sum = 0;
+    for (let i = 1; i < 1000; i++) {
+      if (i % 3 === 0 || i % 5 === 0) {
+        sum += i;
+      }
+    }
+    document.getElementById("result").textContent = String(sum);
+  </script>
+</body>
+</html>
