@@ -6,29 +6,12 @@
   <title>05 - Calculator</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-
   <style>
-    .calculator {
-      max-width: 360px;
-      margin: auto;
-    }
-
-    .calc-display {
-      font-size: 2rem;
-      text-align: right;
-      height: 75px;
-    }
-
-    .calc-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .calc-grid button {
-      min-height: 60px;
-      font-size: 1.2rem;
-    }
+    .calculator { max-width: 360px; margin: auto; }
+    .calc-display { font-size: 2rem; text-align: right; height: 75px; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calc-grid button { min-height: 60px; font-size: 1.2rem; }
+    [data-action="calculate"] { grid-column: span 2; }
   </style>
 </head>
 <body>
@@ -39,14 +22,12 @@
 </nav>
 
 <main class="container py-5">
-  <a href="index.html" class="btn btn-outline-dark btn-sm back-link mb-3 no-print">← All exercises</a>
+  <a href="index.html" class="btn btn-outline-dark btn-sm back-link mb-3 no-print">All exercises</a>
 
   <div class="card calculator mt-3">
     <div class="card-body">
       <h1 class="h3 text-center mb-3">Calculator</h1>
-
-      <input type="text" id="display" class="form-control calc-display mb-3"
-             value="0" readonly aria-label="Calculator display">
+      <input type="text" id="display" class="form-control calc-display mb-3" value="0" readonly aria-label="Calculator display">
 
       <div class="calc-grid">
         <button class="btn btn-outline-primary" data-action="clear">C</button>
@@ -79,128 +60,91 @@
 
 <script>
   const display = document.getElementById("display");
+  const ops = {
+    "+": (a, b) => a + b,
+    "-": (a, b) => a - b,
+    "*": (a, b) => a * b,
+    "/": (a, b) => (b === 0 ? "Error" : a / b),
+    "%": (a, b) => (b === 0 ? "Error" : a % b),
+  };
 
-  let firstNumber = null;
-  let operator = null;
-  let waitingForSecondNumber = false;
+  let prev = null;
+  let op = null;
+  let resetNext = false;
 
-  function enterNumber(number) {
-    if (display.value === "Error") {
-      display.value = "0";
-    }
-
-    if (waitingForSecondNumber) {
-      display.value = number === "." ? "0." : number;
-      waitingForSecondNumber = false;
+  function pressNum(val) {
+    if (display.value === "Error" || resetNext) {
+      display.value = val === "." ? "0." : val;
+      resetNext = false;
       return;
     }
+    if (val === "." && display.value.includes(".")) return;
+    display.value = display.value === "0" && val !== "." ? val : display.value + val;
+  }
 
-    if (number === "." && display.value.includes(".")) {
-      return;
+  function pressOp(nextOp) {
+    const current = parseFloat(display.value);
+    if (op && !resetNext) {
+      solve();
+    } else if (!Number.isNaN(current)) {
+      prev = current;
     }
+    op = nextOp;
+    resetNext = true;
+  }
 
-    if (display.value === "0" && number !== ".") {
-      display.value = number;
+  function solve() {
+    if (!op || resetNext || prev === null) return;
+    const current = parseFloat(display.value);
+    const raw = ops[op](prev, current);
+
+    if (raw === "Error" || !Number.isFinite(raw)) {
+      display.value = "Error";
+      prev = null;
     } else {
-      display.value += number;
+      const clean = Number(raw.toFixed(8));
+      display.value = String(clean);
+      prev = clean;
     }
+
+    op = null;
+    resetNext = true;
   }
 
-  function chooseOperator(nextOperator) {
-    const inputValue = parseFloat(display.value);
-
-    if (operator && !waitingForSecondNumber) {
-      calculate();
-    } else {
-      firstNumber = inputValue;
-    }
-
-    operator = nextOperator;
-    waitingForSecondNumber = true;
-  }
-
-  function calculate() {
-    if (operator === null || waitingForSecondNumber) {
-      return;
-    }
-
-    const secondNumber = parseFloat(display.value);
-    let result;
-
-    switch (operator) {
-      case "+":
-        result = firstNumber + secondNumber;
-        break;
-      case "-":
-        result = firstNumber - secondNumber;
-        break;
-      case "*":
-        result = firstNumber * secondNumber;
-        break;
-      case "/":
-        result = secondNumber === 0 ? "Error" : firstNumber / secondNumber;
-        break;
-      case "%":
-        result = secondNumber === 0 ? "Error" : firstNumber % secondNumber;
-        break;
-    }
-
-    display.value = result === "Error"
-      ? "Error"
-      : String(Number(result.toFixed(8)));
-
-    firstNumber = result === "Error" ? null : Number(result);
-    operator = null;
-    waitingForSecondNumber = true;
-  }
-
-  function clearCalculator() {
+  function clearAll() {
     display.value = "0";
-    firstNumber = null;
-    operator = null;
-    waitingForSecondNumber = false;
+    prev = null;
+    op = null;
+    resetNext = false;
   }
 
-  function deleteLast() {
-    if (display.value === "Error" || waitingForSecondNumber) {
+  function backspace() {
+    if (display.value === "Error" || resetNext) {
       display.value = "0";
-      waitingForSecondNumber = false;
+      resetNext = false;
       return;
     }
-
-    display.value = display.value.length > 1
-      ? display.value.slice(0, -1)
-      : "0";
+    display.value = display.value.length > 1 ? display.value.slice(0, -1) : "0";
   }
 
-  document.querySelectorAll("[data-number]").forEach(button => {
-    button.addEventListener("click", () => {
-      enterNumber(button.dataset.number);
-    });
+  document.querySelector(".calc-grid").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.number) pressNum(btn.dataset.number);
+    else if (btn.dataset.operator) pressOp(btn.dataset.operator);
+    else if (btn.dataset.action === "clear") clearAll();
+    else if (btn.dataset.action === "delete") backspace();
+    else if (btn.dataset.action === "calculate") solve();
   });
 
-  document.querySelectorAll("[data-operator]").forEach(button => {
-    button.addEventListener("click", () => {
-      chooseOperator(button.dataset.operator);
-    });
-  });
-
-  document.querySelector('[data-action="clear"]').addEventListener("click", clearCalculator);
-  document.querySelector('[data-action="delete"]').addEventListener("click", deleteLast);
-  document.querySelector('[data-action="calculate"]').addEventListener("click", calculate);
-
-  document.addEventListener("keydown", function (event) {
-    if (/^[0-9.]$/.test(event.key)) {
-      enterNumber(event.key);
-    } else if (["+", "-", "*", "/", "%"].includes(event.key)) {
-      chooseOperator(event.key);
-    } else if (event.key === "Enter" || event.key === "=") {
-      calculate();
-    } else if (event.key === "Backspace") {
-      deleteLast();
-    } else if (event.key === "Escape") {
-      clearCalculator();
-    }
+  document.addEventListener("keydown", (e) => {
+    if (/^[0-9.]$/.test(e.key)) pressNum(e.key);
+    else if (e.key in ops) pressOp(e.key);
+    else if (e.key === "Enter" || e.key === "=") {
+      e.preventDefault();
+      solve();
+    } else if (e.key === "Backspace") backspace();
+    else if (e.key === "Escape") clearAll();
   });
 </script>
 </body>
